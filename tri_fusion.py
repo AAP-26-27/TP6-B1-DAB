@@ -41,24 +41,32 @@ def comparer_generique(e1,e2,cle=None):
 
 
 def comparer_ids(e1,e2) :
-    """ TODO: Comparer deux jeux à partir de leur champ id_jeu """ 
+    """ Comparer deux jeux à partir de leur champ id_jeu """
+    return comparer_generique(e1, e2, "id_jeu")
 
 def comparer_annees(e1,e2) : 
-    """ TODO: Comparer deux jeux à partir de leur champ annee """
+    """ Comparer deux jeux à partir de leur champ annee """
+    return comparer_generique(e1, e2, "annee")
 
 def comparer_mois(e1,e2) : 
-    """ TODO: Comparer deux jeux à partir de leur champ mois """
+    """ Comparer deux jeux à partir de leur champ mois """
+    return comparer_generique(e1, e2, "mois")
 
 def comparer_noms(e1,e2) : 
-    """ TODO: Comparer deux jeux à partir de leur champ nom_jeu """
+    """ Comparer deux jeux à partir de leur champ nom_jeu (sans tenir compte de la casse) """
     nom1 = e1["nom_jeu"].lower()
     nom2 = e2["nom_jeu"].lower()
-    
+    # On ne peut pas soustraire des chaînes : (True - False) donne 1, 0 ou -1
+    return (nom1 > nom2) - (nom1 < nom2)
+
 ################# TRI FUSION DE LISTES PYTHON ################# 
 
 def est_triee(L,fn_comparaison):
-    """ TODO: renvoie True si L (liste python) est triée par ordre croissant du point de vue de la fonction de comparaison utilisée """
-    return False
+    """ Renvoie True si L (liste python) est triée par ordre croissant du point de vue de la fonction de comparaison utilisée """
+    for i in range(len(L) - 1):
+        if fn_comparaison(L[i], L[i+1]) > 0:
+            return False
+    return True
         
 def tri_fusion(T, debut, fin,fn_comparaison): 
     # TODO : rien à faire
@@ -70,7 +78,8 @@ def tri_fusion(T, debut, fin,fn_comparaison):
         fusionner(T, debut, milieu, fin,fn_comparaison)
 
 def fusionner(T, d, m, f,fn_comparaison):
-    # TODO : ajouter le comptage des comparaisons et opérations de réorganisation
+    # Une comparaison = un appel à fn_comparaison
+    # Une affectation = une écriture d'un élément dans T
 
     global nb_affectations
     global nb_comparaisons
@@ -80,24 +89,33 @@ def fusionner(T, d, m, f,fn_comparaison):
     j = m - d + 1
     k = 0
     while i <= m - d and j <= f - d: 		# Fusion des deux parties triées
+        nb_comparaisons += 1
         if  fn_comparaison(aux[i],aux[j]) <= 0:		
             T[d + k] = aux[i]; i += 1		# aux[i] est plus petit : on le place dans t
         else:
             T[d + k] = aux[j] ; j += 1		# aux[j] est plus petit : on le place dans t
         k += 1
+        nb_affectations += 1
 
     while i <= m - d:					    # Recopie des éléments restants de la partie gauche
         T[d+k] = aux[i]; i += 1; k += 1
+        nb_affectations += 1
 
     while j <= f - d:					    # Recopie des éléments restants de la partie droite
         T[d+k] = aux[j]; j += 1; k += 1
+        nb_affectations += 1
 
 ################# TRI FUSION DE LISTES CHAINEES ################# 
 
 def liste_est_triee(L,fn_comparaison):
-    """ TODO: renvoie True si L (liste chainee) est triée par ordre croissant 
+    """ Renvoie True si L (liste chainee) est triée par ordre croissant 
     du point de vue de la fonction de comparaison utilisée """
-    return False
+    cell = L.tete
+    while cell is not None and cell.suivant is not None:
+        if fn_comparaison(cell.valeur, cell.suivant.valeur) > 0:
+            return False
+        cell = cell.suivant
+    return True
 
 def creer_liste_chainee(L, nom, fn_legende, fn_data) :
     """ Insère les éléments d'une liste python dans une liste chainée, en gardant le même ordre. 
@@ -125,10 +143,13 @@ def milieu(cell) :
 
     return lent
 
-def tri_fusion_liste_chainee(tete,fn_comparaison): 
+def tri_fusion_liste_chainee(tete,fn_comparaison,fn_fusion=None): 
     """ Tri fusion de listes chainees. Ici, il ne faut plus échanger mais chainer """
 
-    # TODO: rien à faire 
+    # fn_fusion : fonction de fusion à utiliser (itérative par défaut)
+
+    if fn_fusion is None:
+        fn_fusion = fusionner_listes_chainees
 
     global nb_affectations_listes
     global nb_comparaisons_listes
@@ -143,61 +164,72 @@ def tri_fusion_liste_chainee(tete,fn_comparaison):
         nb_affectations_listes += 1 
 
         # On trie récursivement chaque liste 
-        gauche = tri_fusion_liste_chainee(tete,fn_comparaison)
-        droite = tri_fusion_liste_chainee(droite,fn_comparaison)
-        # return fusionner_listes_chainees(gauche,droite,fn_comparaison) # version itérative
-        return fusionner_listes_chainees_rec(gauche,droite,fn_comparaison) # version récursive
+        gauche = tri_fusion_liste_chainee(tete,fn_comparaison,fn_fusion)
+        droite = tri_fusion_liste_chainee(droite,fn_comparaison,fn_fusion)
+        return fn_fusion(gauche,droite,fn_comparaison)
     else : 
         return tete
 
 def fusionner_listes_chainees_rec(cell1,cell2,fn_comparaison):
-    """ TODO : Fusionner deux listes triées pour produire une liste globalement triée
+    """ Fusionner deux listes triées pour produire une liste globalement triée
     De manière récursive ! """
 
     global nb_comparaisons_listes
     global nb_affectations_listes
 
-    # ordre de récurrence ?
+    # Ordre de récurrence : le nombre total de cellules des deux listes
+    # Cas de base : une des deux listes est vide, on renvoie l'autre
+    if cell1 is None:
+        return cell2
+    if cell2 is None:
+        return cell1
 
-    # cas de base ?
-
-    # cas général ? 
-
-    # TODO : Code à supprimer ! 
-    # En attendant le code, on fusionne sans organiser quoi que ce soit... 
-    fin1 = cell1
-    if fin1 is not None: 
-        while fin1.suivant is not None:
-            fin1 = fin1.suivant
-    fin1.suivant = cell2
-    # Fin code à supprimer ! 
-
-    return cell1
+    # Cas général : la plus petite tête passe devant,
+    # puis on la chaîne à la fusion de tout ce qui reste
+    nb_comparaisons_listes += 1
+    nb_affectations_listes += 1
+    if fn_comparaison(cell1.valeur, cell2.valeur) <= 0:   # <= : tri stable
+        cell1.suivant = fusionner_listes_chainees_rec(cell1.suivant, cell2, fn_comparaison)
+        return cell1
+    else:
+        cell2.suivant = fusionner_listes_chainees_rec(cell1, cell2.suivant, fn_comparaison)
+        return cell2
 
 
 def fusionner_listes_chainees(cell1, cell2,fn_comparaison):
-    """ TODO: Fusionner deux listes chaînées triées pour produire une liste globalement triée
+    """ Fusionner deux listes chaînées triées pour produire une liste globalement triée
     De manière itérative ! """
 
     global nb_comparaisons_listes
     global nb_affectations_listes
 
-    # TODO : Code à supprimer ! 
-    # En attendant le code, on fusionne sans organiser quoi que ce soit... 
-    fin1 = cell1
-    if fin1 is not None: 
-        while fin1.suivant is not None:
-            fin1 = fin1.suivant
-    fin1.suivant = cell2
-    # Fin code à supprimer ! 
+    # Cellule fictive placée avant la tête : évite de traiter le premier élément à part
+    fictive = Cellule(None)
+    queue = fictive
 
-    return cell1
+    while cell1 is not None and cell2 is not None:
+        nb_comparaisons_listes += 1
+        if fn_comparaison(cell1.valeur, cell2.valeur) <= 0:   # <= : tri stable
+            queue.suivant = cell1
+            cell1 = cell1.suivant
+        else:
+            queue.suivant = cell2
+            cell2 = cell2.suivant
+        queue = queue.suivant
+        nb_affectations_listes += 1
+
+    # On accroche d'un seul coup ce qui reste
+    queue.suivant = cell1 if cell1 is not None else cell2
+    nb_affectations_listes += 1
+
+    return fictive.suivant
 
 
 ################# BENCHMARK ################# 
 
-def benchmark(L, nom_liste, taille_max,nombre_pas=20, fn_comparaison=None): 
-    """Mesure les performances des fonctions `tri_fusion` sur les données de la liste python L """
+def benchmark(L, nom_liste, taille_max,nombre_pas=20, fn_comparaison=None, suffixe=""): 
+    """Mesure les performances des trois tris fusion sur les données de la liste python L :
+    liste python, liste chaînée avec fusion itérative, liste chaînée avec fusion récursive """
     
     global nb_affectations
     global nb_comparaisons
@@ -211,73 +243,69 @@ def benchmark(L, nom_liste, taille_max,nombre_pas=20, fn_comparaison=None):
     if fn_comparaison is None: 
         fn_comparaison = comparer_generique
 
+    # La fusion récursive empile un appel par élément fusionné
+    sys.setrecursionlimit(max(sys.getrecursionlimit(), taille_max + 1000))
+
     pas = max(1,taille_max//nombre_pas)
-    values_abs = []
-    values_ord_comparaisons = []
-    values_ord_affectations = []
-    values_ord_duree = []
-    values_ord_comparaisons_listes = []
-    values_ord_affectations_listes = []
-    values_ord_duree_listes = []
-    nombre_essais = 1   # On peut faire plusieurs essais si chaque essai est différent, mais ce n'est pas le cas ici 
+    tailles = list(range(pas, taille_max+1, pas))
+    res = {cle: [] for cle in ("comp", "aff", "duree", "comp_it", "aff_it", "duree_it",
+                               "comp_rec", "aff_rec", "duree_rec")}
 
-    for n in range(1,taille_max+1, pas):
-        nb_affectations = 0
-        nb_comparaisons = 0
-        nb_affectations_listes = 0
-        nb_comparaisons_listes = 0
-        duree = 0
-        duree_listes = 0
-        for essai in range(0,nombre_essais):
-            L1 = L[:n].copy()
-            L2 = creer_liste_chainee(L1,nom_liste, afficher_legende_tabulaire, afficher_data_tabulaire)
+    for n in tailles:
+        # 1) liste python
+        L1 = L[:n]
+        nb_comparaisons = nb_affectations = 0
+        debut = time.perf_counter()
+        tri_fusion(L1, 0, n-1, fn_comparaison)
+        res["duree"].append(1000 * (time.perf_counter() - debut))
+        res["comp"].append(nb_comparaisons)
+        res["aff"].append(nb_affectations)
+
+        # 2) et 3) listes chaînées
+        for nom, fn_fusion in (("it", fusionner_listes_chainees), ("rec", fusionner_listes_chainees_rec)):
+            L2 = creer_liste_chainee(L[:n], nom_liste, afficher_legende_tabulaire, afficher_data_tabulaire)
+            nb_comparaisons_listes = nb_affectations_listes = 0
             debut = time.perf_counter()
-            tri_fusion(L1, 0, n-1,fn_comparaison)
-            fin = time.perf_counter()
-            duree += 1000 * (fin - debut)
+            L2.tete = tri_fusion_liste_chainee(L2.tete, fn_comparaison, fn_fusion)
+            res["duree_" + nom].append(1000 * (time.perf_counter() - debut))
+            res["comp_" + nom].append(nb_comparaisons_listes)
+            res["aff_" + nom].append(nb_affectations_listes)
 
-            debut = time.perf_counter()
-            L2.tete = tri_fusion_liste_chainee(L2.tete, fn_comparaison)
-            fin = time.perf_counter()
-            duree_listes += 1000 * (fin - debut)
-            
-        values_abs.append(n)
-        values_ord_duree.append(duree/ nombre_essais)
-        values_ord_duree_listes.append(duree_listes/ nombre_essais)
-        values_ord_comparaisons.append(nb_comparaisons/ nombre_essais)
-        values_ord_affectations.append(nb_affectations/ nombre_essais)
-        values_ord_comparaisons_listes.append(nb_comparaisons_listes/ nombre_essais)
-        values_ord_affectations_listes.append(nb_affectations_listes/ nombre_essais)
+    reference = [n * math.log2(n) for n in tailles]
 
-    add_plot(values_abs,values_ord_comparaisons, "Tri fusion : comparaisons","*")
-    add_plot(values_abs,values_ord_affectations, "Tri fusion : affectations","*")
-    add_plot(values_abs,values_ord_comparaisons_listes, "Tri fusion de listes : comparaisons","+")
-    add_plot(values_abs,values_ord_affectations_listes, "Tri fusion de listes : affectations","+")
+    add_plot(tailles, res["comp"], "Liste python : comparaisons", "*")
+    add_plot(tailles, res["aff"], "Liste python : affectations", "o")
+    add_plot(tailles, res["comp_it"], "Liste chaînée : comparaisons", "+")
+    add_plot(tailles, res["aff_it"], "Liste chaînée (itérative) : affectations", "x")
+    add_plot(tailles, res["aff_rec"], "Liste chaînée (récursive) : affectations", ".")
+    add_plot(tailles, reference, "n x log2(n)", "")
+    write_plot(f"fusion{suffixe}.png", "taille de la liste à trier", "nombre d'opérations", "Opérations : " + nom_liste)
 
-    values_abs = []
-    values_ord = []
-    for n in range(1,taille_max+1, pas):
-        values_abs.append(n)
-        values_ord.append( n  * math.log2(n))
-    add_plot(values_abs,values_ord, "n x Log2(n)","")
+    add_plot(tailles, res["duree"], "Liste python", "*")
+    add_plot(tailles, res["duree_it"], "Liste chaînée, fusion itérative", "+")
+    add_plot(tailles, res["duree_rec"], "Liste chaînée, fusion récursive", "x")
+    write_plot(f"durees_fusion{suffixe}.png", "taille de la liste à trier", "durée (ms)", "Durées : " + nom_liste)
 
-    write_plot("fusion.png","taille liste à trier", "comparaisons|reorganisations", "Complexité du tri fusion pour la liste '" + nom_liste+"'")
+    res["n"] = tailles
+    return res
 
-    add_plot(values_abs,values_ord_duree, "Tri fusion : duree","*")
-    add_plot(values_abs,values_ord_duree_listes, "Tri fusion de listes : duree","+")
-    write_plot("durees_fusion.png","taille liste à trier", "durée (ms)", "Tri fusion pour la liste '" + nom_liste+"'")
 
+def verifier_stabilite(L):
+    """ L est supposée triée par id_jeu. Après un tri par année, les jeux d'une même année
+    doivent être restés rangés par id_jeu croissant """
+    copie = L.copy()
+    tri_fusion(copie, 0, len(copie)-1, comparer_annees)
+    return all(a["annee"] < b["annee"] or a["id_jeu"] < b["id_jeu"]
+               for a, b in zip(copie, copie[1:]))
 
 
 if __name__ == "__main__":
-    
-    # Partie 1 : tri fusion de listes d'entiers python  #################
-    # 1) ajouter à tri_fusion le comptage des opérations et comparaisons
-    # 2) implémenter la fonction est_triee
-    # 3) tester et conclure en observant la courbe générée
+    random.seed(1)   # mêmes listes aléatoires à chaque exécution
 
+    # Partie 1 : tri fusion de listes d'entiers python  #################
     taille = 10000
     L = init_list_aleatoire(taille)
+    original = L.copy()
     print("est trié ?", est_triee(L,comparer_generique))
 
     nb_affectations = 0
@@ -286,41 +314,27 @@ if __name__ == "__main__":
 
     print("Affectations :", nb_affectations, "comparaisons : ", nb_comparaisons)
     print("est trié ?", est_triee(L,comparer_generique))
+    print("identique à sorted() ?", L == sorted(original))
 
-    benchmark(L, "liste d'entiers", taille,20) 
-    # on ne fournit pas de fonction de comparaison : comparer_generique sera utilisée
+    nb_comparaisons = nb_affectations = 0
+    tri_fusion(L, 0, len(L)-1,comparer_generique)
+    print("Liste déjà triée -> affectations :", nb_affectations, "comparaisons :", nb_comparaisons)
+
+    # on mesure sur la liste non triée
+    benchmark(original, "liste d'entiers", taille, 20, suffixe="_entiers")
 
     # Partie 2 : tests sur des listes python de jeux #################
-
-    #L = extraire_donnees("IGDB/jeux_consoles.csv", 10) # 10 éléments
-    #L = extraire_donnees("IGDB/jeux_consoles.csv") # toute la liste !
-    #L = extraire_donnees("IGDB/jeux_toutes_plateformes.csv", 10) # 10 éléments
-    #L = extraire_donnees("IGDB/jeux_toutes_plateformes.csv") # toute la liste !
-
-    #afficher_jeux_tabulaire(L)
-
-    # TODO : Comment la liste est-elle triée au départ ?
-    # trier pour déterminer si le tri est stable
-    # Quelle est la complexité pratique du tri des jeux ?
-
+    jeux = extraire_donnees("IGDB/jeux_consoles.csv")
+    for nom, fn in (("id", comparer_ids), ("nom", comparer_noms), ("annee", comparer_annees), ("mois", comparer_mois)):
+        print(f"Liste initiale triée par {nom} ?", est_triee(jeux, fn))
+    print("Tri stable ?", verifier_stabilite(jeux))
+    benchmark(jeux, "jeux console, tri par nom", 40000, 20, comparer_noms, suffixe="_jeux")
 
     # Partie 3 : tri fusion de listes chainees #################
+    LC = creer_liste_chainee(jeux, "Jeux console", afficher_legende_tabulaire, afficher_data_tabulaire)
+    LC.tete = tri_fusion_liste_chainee(LC.tete, comparer_mois)
+    print("Liste chaînée triée par mois ?", liste_est_triee(LC, comparer_mois))
+    LC.tete = tri_fusion_liste_chainee(LC.tete, comparer_annees)
+    print("Liste chaînée triée par annee ?", liste_est_triee(LC, comparer_annees))
+    print("Longueur conservée ?", LC.longueur() == len(jeux))
 
-    #L = extraire_donnees("IGDB/jeux_consoles.csv") # toute la liste !
-    #L = extraire_donnees("IGDB/jeux_toutes_plateformes.csv") # toute la liste !
-
-    #L2 = creer_liste_chainee(L, "Jeux console", afficher_legende_tabulaire, afficher_data_tabulaire)  # affichage tabulaire tronqué
-    #L2 = creer_liste_chainee(L, "Jeux console", afficher_legende_ligne, afficher_data_ligne) # affichage intégral sur une ligne 
-
-    #L2.afficher()
-
-    #L2.tete = tri_fusion_liste_chainee(L2.tete,comparer_mois)
-    #print("Liste est triée par mois ?", liste_est_triee(L2,comparer_mois))
-
-    #L2.tete = tri_fusion_liste_chainee(L2.tete,comparer_annees)
-    #print("Liste est triée par annee ?", liste_est_triee(L2,comparer_annees))
-    
-    #L2.afficher()
-
-    #i = int(input("Quel jeu souhaitez-vous afficher ? (saisir son indice, pas son id) > "))
-    #afficher_fiche(L2.acces(i).valeur)
